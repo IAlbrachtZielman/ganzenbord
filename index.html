@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ganzenbord Frans – bezittelijke voornaamwoorden</title>
+  <style>
+    :root{
+      --bg:#eef3f0;
+      --panel:#fbfbf8;
+      --ink:#243447;
+      --muted:#5d6d73;
+      --green1:#a7bc9b;
+      --green2:#6f826d;
+      --accent:#ef7f45;
+      --blue:#5b94c8;
+      --line:#d6ddd8;
+      --shadow:0 10px 28px rgba(24,39,29,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;
+      background:linear-gradient(180deg,#edf3f7 0%, #eef4ef 100%);
+      color:var(--ink);
+    }
+    .page{max-width:1400px;margin:0 auto;padding:24px 18px 36px;}
+    .hero{
+      background:var(--panel);border-radius:28px;box-shadow:var(--shadow);
+      padding:20px 22px;margin-bottom:18px;border:1px solid rgba(0,0,0,.04);
+    }
+    h1{margin:0 0 6px;font-size:clamp(28px,4vw,42px);line-height:1.05;}
+    .sub{color:var(--muted);margin:0;font-size:16px;}
+    .layout{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start;}
+    .panel{background:var(--panel);border-radius:26px;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.04);}
+    .sidebar{padding:18px;position:sticky;top:18px;}
+    .panel h2{margin:0 0 14px;font-size:22px;}
+    .small{font-size:14px;color:var(--muted);}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
+    .player-row{background:#f4f7f2;border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;}
+    label{font-size:14px;font-weight:700;display:block;margin-bottom:6px;}
+    input,select{
+      width:100%;border:1.5px solid #cfd8d1;background:white;border-radius:14px;
+      padding:10px 12px;font-size:15px;outline:none;
+    }
+    input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(91,148,200,.12);}
+    button{
+      border:none;border-radius:16px;padding:12px 16px;font-size:15px;font-weight:800;
+      cursor:pointer;transition:transform .08s ease, box-shadow .15s ease, opacity .15s ease;
+      box-shadow:0 8px 18px rgba(0,0,0,.08);
+    }
+    button:hover{transform:translateY(-1px)}
+    button:active{transform:translateY(1px)}
+    button:disabled{cursor:not-allowed;opacity:.55}
+    .primary{background:var(--accent);color:white}
+    .secondary{background:#5c8fc0;color:white}
+    .ghost{background:#eef4f8;color:#295276}
+    .status-card{
+      background:linear-gradient(180deg,#f6f8f2 0%, #ffffff 100%);
+      border:1px solid var(--line);border-radius:22px;padding:14px;margin-top:14px;
+    }
+    .turn-badge{
+      display:inline-flex;align-items:center;gap:10px;background:#eef6ff;border:1px solid #d4e8fb;
+      border-radius:999px;padding:8px 14px;font-weight:800;font-size:16px;margin-bottom:8px;
+    }
+    .pawn-dot{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(0,0,0,.22);flex:0 0 auto;}
+    .players-score{display:grid;gap:10px;margin-top:12px;}
+    .score-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f6f8f5;border:1px solid var(--line);border-radius:18px;padding:10px 12px;}
+    .score-left{display:flex;align-items:center;gap:10px;}
+    .score-item.active{outline:3px solid rgba(91,148,200,.18);background:#edf6ff;}
+    .dice-box{text-align:center;padding:16px;border-radius:22px;background:linear-gradient(180deg,#fff7ef 0%, #fff 100%);border:1px solid #f1decf;margin-top:14px;}
+    .dice-face{
+      width:88px;height:88px;margin:0 auto 10px;border-radius:22px;background:white;border:3px solid #f0d5c3;
+      display:grid;place-items:center;position:relative;overflow:hidden;
+    }
+    .dice-face.rolling{animation:shake .55s ease;}
+    .dice-pips{width:52px;height:52px;position:relative;}
+    .pip{width:10px;height:10px;border-radius:50%;background:#dd6e31;position:absolute;transform:translate(-50%,-50%);box-shadow:0 1px 0 rgba(0,0,0,.08);}
+    @keyframes shake {
+      0%{transform:rotate(0deg) scale(1)}
+      20%{transform:rotate(-8deg) scale(1.04)}
+      40%{transform:rotate(8deg) scale(.98)}
+      60%{transform:rotate(-6deg) scale(1.03)}
+      80%{transform:rotate(6deg) scale(.99)}
+      100%{transform:rotate(0deg) scale(1)}
+    }
+    .question-card{margin-top:14px;padding:16px;border-radius:22px;border:1px solid #d9e3ef;background:linear-gradient(180deg,#f7fbff 0%, #fff 100%);}
+    .question-prompt{font-size:22px;font-weight:900;margin-bottom:6px;}
+    .big-answer{font-size:24px;font-weight:900;color:#26455f;margin:8px 0 12px;}
+    .feedback{margin-top:10px;border-radius:16px;padding:12px 14px;font-weight:700;display:none;}
+    .feedback.ok{display:block;background:#eef8ee;color:#24582e;border:1px solid #cae7cf;}
+    .feedback.bad{display:block;background:#fff1ef;color:#8a2d1d;border:1px solid #f5cdc6;}
+    .feedback.info{display:block;background:#eef6ff;color:#204b74;border:1px solid #d2e6fb;}
+    .board-wrap{padding:16px;overflow:auto;}
+    .board-stage{position:relative;min-width:980px;min-height:900px;background:linear-gradient(180deg,#f3f6f8 0%, #eef3ef 100%);border-radius:30px;overflow:hidden;border:1px solid rgba(0,0,0,.05);}
+    .board-svg{width:100%;height:900px;display:block;}
+    .tile{
+      position:absolute;width:160px;min-height:92px;transform:translate(-50%, -50%) rotate(var(--rot,0deg));
+      border-radius:24px;padding:12px 12px 16px;color:#fffaf3;display:flex;flex-direction:column;align-items:center;
+      justify-content:center;text-align:center;box-shadow:0 10px 18px rgba(0,0,0,.12);border:3px solid rgba(255,255,255,.16);
+      transition:transform .18s ease, box-shadow .18s ease, outline .18s ease;user-select:none;
+    }
+    .tile:nth-child(odd){background:var(--green1)}
+    .tile:nth-child(even){background:var(--green2)}
+    .tile.start{background:#90a68b}
+    .tile.finish{background:#2d4e73}
+    .tile.target{outline:5px solid rgba(239,127,69,.35);box-shadow:0 0 0 8px rgba(239,127,69,.14), 0 10px 18px rgba(0,0,0,.14);}
+    .tile-num{font-size:28px;font-weight:900;line-height:1;margin-bottom:6px;color:#fff6e8;text-shadow:0 2px 0 rgba(0,0,0,.08);}
+    .tile-nl{font-size:16px;font-weight:900;line-height:1.1}
+    .tile-fr{font-size:18px;font-weight:700;line-height:1.1;margin-top:5px}
+    .tile small{display:block;font-size:11px;font-weight:700;opacity:.92;margin-top:4px;}
+    .pawns-layer{position:absolute;inset:0;pointer-events:none;}
+    .pawn{
+      position:absolute;width:42px;height:42px;border-radius:50% 50% 46% 46%;border:3px solid rgba(255,255,255,.92);
+      box-shadow:0 8px 16px rgba(0,0,0,.22);display:grid;place-items:center;color:white;font-weight:900;font-size:15px;
+      cursor:grab;pointer-events:auto;transition:left .18s ease, top .18s ease, transform .12s ease;z-index:5;
+    }
+    .pawn:hover{transform:translate(-50%,-50%) scale(1.06)}
+    .pawn.dragging{cursor:grabbing;transform:translate(-50%,-50%) scale(1.10);z-index:20}
+    .legend{
+      position:absolute;right:16px;bottom:14px;background:rgba(255,255,255,.92);border:1px solid var(--line);
+      border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);max-width:240px;font-size:13px;color:#4d5f66;
+    }
+    .deco{position:absolute;opacity:.9;filter:drop-shadow(0 4px 8px rgba(0,0,0,.07));pointer-events:none;}
+    .deco.book{left:38px;top:60px;font-size:54px}
+    .deco.pen{right:90px;top:88px;font-size:70px;transform:rotate(18deg)}
+    .deco.star{right:46px;bottom:80px;font-size:54px}
+    .deco.calc{left:58px;bottom:86px;font-size:50px}
+    .footer-note{margin-top:12px;color:var(--muted);font-size:13px;text-align:center;}
+    .win-overlay{
+      position:fixed;inset:0;background:rgba(17,34,51,.30);display:none;align-items:center;justify-content:center;z-index:200;padding:18px;
+    }
+    .win-overlay.show{display:flex}
+    .win-card{
+      width:min(560px, 96vw);background:#fffefc;border-radius:28px;box-shadow:0 20px 50px rgba(0,0,0,.18);
+      padding:26px 22px;text-align:center;position:relative;overflow:hidden;
+    }
+    .win-card h3{margin:0 0 10px;font-size:34px;line-height:1.05;color:#24415f;}
+    .win-card p{margin:0 0 18px;color:#566972;font-size:18px;}
+    .confetti-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:190;}
+    .confetti-piece{position:absolute;width:12px;height:18px;border-radius:4px;opacity:.95;animation:fall linear forwards;}
+    @keyframes fall {
+      0%{transform:translateY(-12vh) rotate(0deg)}
+      100%{transform:translateY(112vh) rotate(720deg)}
+    }
+    @media (max-width:1120px){.layout{grid-template-columns:1fr}.sidebar{position:static}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <h1>Ganzenbord Frans – bezittelijke voornaamwoorden</h1>
+      <p class="sub">Kies 2 of 3 spelers, gooi de dobbelsteen, sleep je pion naar het oplichtende vakje en typ het volledige Franse antwoord.</p>
+    </section>
+
+    <div class="layout">
+      <aside class="panel sidebar">
+        <div id="setupSection">
+          <h2>Spel instellen</h2>
+          <div class="row">
+            <div style="flex:1 1 160px; min-width:140px;">
+              <label for="playerCount">Aantal spelers</label>
+              <select id="playerCount">
+                <option value="2">2 spelers</option>
+                <option value="3">3 spelers</option>
+              </select>
+            </div>
+          </div>
+          <div id="playerInputs"></div>
+          <button class="primary" id="startBtn">Start spel</button>
+          <p class="footer-note">Iedere speler start op vakje 0. Na 2 goede antwoorden gaat de beurt automatisch door.</p>
+        </div>
+
+        <div id="gameSection" style="display:none;">
+          <div class="turn-badge"><span class="pawn-dot" id="turnDot"></span><span id="turnText">Aan de beurt:</span></div>
+
+          <div class="status-card">
+            <strong>Spelverloop</strong>
+            <div class="small" id="statusText" style="margin-top:6px;">Klik op de dobbelsteen om te beginnen.</div>
+            <div class="small" id="turnCounterText" style="margin-top:8px; font-weight:800;">Goede antwoorden in deze beurt: 0 / 2</div>
+            <div class="small" id="setInfoText" style="margin-top:8px;">Woordset 1</div>
+            <div class="players-score" id="scoreBoard"></div>
+          </div>
+
+          <div class="dice-box">
+            <div class="dice-face" id="diceFace">🎲</div>
+            <button class="secondary" id="rollBtn">Gooi dobbelsteen</button>
+            <div class="small" id="diceResult" style="margin-top:8px;">Nog niet gegooid.</div>
+          </div>
+
+          <div class="question-card" id="questionCard">
+            <div class="small">Opdracht</div>
+            <div class="question-prompt" id="questionPrompt">Wacht op je beurt.</div>
+            <div class="big-answer" id="questionPair">—</div>
+            <label for="answerInput">Typ het volledige Franse antwoord</label>
+            <input id="answerInput" type="text" autocomplete="off" placeholder="bijv. ma famille" />
+            <div class="row" style="margin-top:10px; margin-bottom:0;">
+              <button class="primary" id="checkBtn">Controleer</button>
+              <button class="ghost" id="nextTurnBtn" style="display:none;">Volgende speler</button>
+            </div>
+            <div class="feedback" id="feedbackBox"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="panel board-wrap">
+        <div class="board-stage" id="boardStage">
+          <svg class="board-svg" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <path d="M130 120 C 360 30, 760 40, 875 150 C 940 220, 885 305, 735 320 C 510 345, 150 305, 122 430 C 102 516, 272 575, 502 590 C 752 608, 920 617, 894 734 C 875 822, 620 838, 360 808 C 210 792, 120 765, 90 725" fill="none" stroke="#fbfbf8" stroke-width="176" stroke-linecap="round"/>
+            <path d="M130 120 C 360 30, 760 40, 875 150 C 940 220, 885 305, 735 320 C 510 345, 150 305, 122 430 C 102 516, 272 575, 502 590 C 752 608, 920 617, 894 734 C 875 822, 620 838, 360 808 C 210 792, 120 765, 90 725" fill="none" stroke="#dce7da" stroke-width="7" stroke-linecap="round" stroke-dasharray="14 10" opacity=".55"/>
+          </svg>
+          <div class="deco book">📘</div>
+          <div class="deco pen">🖊️</div>
+          <div class="deco star">⭐</div>
+          <div class="deco calc">📐</div>
+          <div id="tilesLayer"></div>
+          <div class="pawns-layer" id="pawnsLayer"></div>
+          <div class="legend">
+            <strong>Zo speel je</strong><br>
+            1. Gooi de dobbelsteen.<br>
+            2. Sleep je pion naar het oplichtende vakje.<br>
+            3. Typ het volledige Franse antwoord.<br>
+            Na 2 goede antwoorden gaat de beurt automatisch door.
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="confetti-layer" id="confettiLayer"></div>
+  <div class="win-overlay" id="winOverlay">
+    <div class="win-card">
+      <h3 id="winTitle">Gewonnen! 🎉</h3>
+      <p id="winText">Speler X heeft het spel gewonnen.</p>
+      <div class="row" style="justify-content:center; margin-bottom:0;">
+        <button class="primary" id="restartBtn">Speel opnieuw met andere woorden</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tilePositions = [
+      { x: 102, y: 726, rot: -10 },
+      { x: 170, y: 650, rot: -12 },
+      { x: 282, y: 710, rot: 8 },
+      { x: 418, y: 735, rot: 6 },
+      { x: 556, y: 744, rot: 4 },
+      { x: 694, y: 736, rot: -4 },
+      { x: 820, y: 690, rot: -10 },
+      { x: 862, y: 572, rot: -20 },
+      { x: 760, y: 520, rot: 5 },
+      { x: 620, y: 506, rot: 4 },
+      { x: 476, y: 497, rot: 0 },
+      { x: 332, y: 486, rot: -6 },
+      { x: 196, y: 450, rot: -12 },
+      { x: 178, y: 336, rot: -12 },
+      { x: 300, y: 284, rot: 2 },
+      { x: 446, y: 264, rot: 4 },
+      { x: 598, y: 251, rot: 5 },
+      { x: 744, y: 240, rot: 7 },
+      { x: 854, y: 176, rot: 18 },
+      { x: 748, y: 112, rot: 2 },
+      { x: 598, y: 95, rot: 0 },
+      { x: 442, y: 96, rot: -4 },
+      { x: 276, y: 108, rot: -10 },
+      { x: 128, y: 132, rot: -18 }
+    ];
+
+    const basePattern = [
+      'mijn','jouw','zijn','haar','uw','jullie','ons','onze','hun',
+      'mijn','jouw','zijn','haar','uw','jullie','ons','onze','hun',
+      'mijn','jouw','zijn','haar'
+    ];
+
+    const wordSets = [
+      [
+        { noun:'famille', displayFr:'la famille', full:'ma famille' },
+        { noun:'frère', displayFr:'le frère', full:'ton frère' },
+        { noun:'photo', displayFr:'la photo', full:'sa photo' },
+        { noun:'chien', displayFr:'le chien', full:'son chien' },
+        { noun:'classe', displayFr:'la classe', full:'votre classe' },
+        { noun:'portable', displayFr:'le portable', full:'votre portable' },
+        { noun:'maison', displayFr:'la maison', full:'notre maison' },
+        { noun:'maths', displayFr:'les maths', full:'nos maths' },
+        { noun:'père', displayFr:'le père', full:'leur père' },
+        { noun:'mer', displayFr:'la mer', full:'ma mer' },
+        { noun:'message', displayFr:'le message', full:'ton message' },
+        { noun:'musique', displayFr:'la musique', full:'sa musique' },
+        { noun:'cousin', displayFr:'le cousin', full:'son cousin' },
+        { noun:'plage', displayFr:'la plage', full:'votre plage' },
+        { noun:'chat', displayFr:'le chat', full:'votre chat' },
+        { noun:'jardin', displayFr:'le jardin', full:'notre jardin' },
+        { noun:'vacances', displayFr:'les vacances', full:'nos vacances' },
+        { noun:'mère', displayFr:'la mère', full:'leur mère' },
+        { noun:'copain', displayFr:'le copain', full:'mon copain' },
+        { noun:'tente', displayFr:'la tente', full:'ta tente' },
+        { noun:'problème', displayFr:'le problème', full:'son problème' },
+        { noun:'piscine', displayFr:'la piscine', full:'sa piscine' }
+      ],
+      [
+        { noun:'école', displayFr:'l’école', full:'mon école' },
+        { noun:'collège', displayFr:'le collège', full:'ton collège' },
+        { noun:'histoire', displayFr:'l’histoire', full:'son histoire' },
+        { noun:'dessin', displayFr:'le dessin', full:'son dessin' },
+        { noun:'géographie', displayFr:'la géographie', full:'votre géographie' },
+        { noun:'prof', displayFr:'le/la prof', full:'votre prof' },
+        { noun:'langue', displayFr:'la langue', full:'notre langue' },
+        { noun:'devoirs', displayFr:'les devoirs', full:'nos devoirs' },
+        { noun:'parents', displayFr:'les parents', full:'leurs parents' },
+        { noun:'note', displayFr:'la note', full:'ma note' },
+        { noun:'contrôle', displayFr:'le contrôle', full:'ton contrôle' },
+        { noun:'blague', displayFr:'la blague', full:'sa blague' },
+        { noun:'cadeau', displayFr:'le cadeau', full:'son cadeau' },
+        { noun:'récré', displayFr:'la récré', full:'votre récré' },
+        { noun:'sac à dos', displayFr:'le sac à dos', full:'votre sac à dos' },
+        { noun:'musée', displayFr:'le musée', full:'notre musée' },
+        { noun:'vacances', displayFr:'les vacances', full:'nos vacances' },
+        { noun:'copains', displayFr:'les copains', full:'leurs copains' },
+        { noun:'biologie', displayFr:'la biologie', full:'ma biologie' },
+        { noun:'portable', displayFr:'le portable', full:'ton portable' },
+        { noun:'maison', displayFr:'la maison', full:'sa maison' },
+        { noun:'rendez-vous', displayFr:'le rendez-vous', full:'son rendez-vous' }
+      ],
+      [
+        { noun:'France', displayFr:'la France', full:'ma France' },
+        { noun:'poisson', displayFr:'le poisson', full:'ton poisson' },
+        { noun:'sœur', displayFr:'la sœur', full:'sa sœur' },
+        { noun:'jour', displayFr:'le jour', full:'son jour' },
+        { noun:'fille', displayFr:'la fille', full:'votre fille' },
+        { noun:'garçon', displayFr:'le garçon', full:'votre garçon' },
+        { noun:'grand-mère', displayFr:'la grand-mère', full:'notre grand-mère' },
+        { noun:'vacances', displayFr:'les vacances', full:'nos vacances' },
+        { noun:'chiens', displayFr:'les chiens', full:'leurs chiens' },
+        { noun:'tante', displayFr:'la tante', full:'ma tante' },
+        { noun:'grand-père', displayFr:'le grand-père', full:'ton grand-père' },
+        { noun:'musique', displayFr:'la musique', full:'sa musique' },
+        { noun:'prix', displayFr:'le prix', full:'son prix' },
+        { noun:'mer', displayFr:'la mer', full:'votre mer' },
+        { noun:'jardin', displayFr:'le jardin', full:'votre jardin' },
+        { noun:'photo', displayFr:'la photo', full:'notre photo' },
+        { noun:'parents', displayFr:'les parents', full:'nos parents' },
+        { noun:'chats', displayFr:'les chats', full:'leurs chats' },
+        { noun:'piscine', displayFr:'la piscine', full:'ma piscine' },
+        { noun:'copain', displayFr:'le copain', full:'ton copain' },
+        { noun:'classe', displayFr:'la classe', full:'sa classe' },
+        { noun:'message', displayFr:'le message', full:'son message' }
+      ]
+    ];
+
+    const colorOptions = [
+      { value:'#ef7f45', label:'Oranje' },
+      { value:'#5b94c8', label:'Blauw' },
+      { value:'#4fa36f', label:'Groen' },
+      { value:'#c85b87', label:'Roze' },
+      { value:'#8f72d8', label:'Paars' }
+    ];
+
+    const playerCountEl = document.getElementById('playerCount');
+    const playerInputsEl = document.getElementById('playerInputs');
+    const startBtn = document.getElementById('startBtn');
+    const setupSection = document.getElementById('setupSection');
+    const gameSection = document.getElementById('gameSection');
+    const tilesLayer = document.getElementById('tilesLayer');
+    const pawnsLayer = document.getElementById('pawnsLayer');
+    const rollBtn = document.getElementById('rollBtn');
+    const diceFace = document.getElementById('diceFace');
+    const diceResult = document.getElementById('diceResult');
+    const turnText = document.getElementById('turnText');
+    const turnDot = document.getElementById('turnDot');
+    const scoreBoard = document.getElementById('scoreBoard');
+    const statusText = document.getElementById('statusText');
+    const turnCounterText = document.getElementById('turnCounterText');
+    const setInfoText = document.getElementById('setInfoText');
+    const questionPrompt = document.getElementById('questionPrompt');
+    const questionPair = document.getElementById('questionPair');
+    const answerInput = document.getElementById('answerInput');
+    const checkBtn = document.getElementById('checkBtn');
+    const nextTurnBtn = document.getElementById('nextTurnBtn');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const confettiLayer = document.getElementById('confettiLayer');
+    const winOverlay = document.getElementById('winOverlay');
+    const winTitle = document.getElementById('winTitle');
+    const winText = document.getElementById('winText');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let players = [];
+    let currentPlayerIndex = 0;
+    let gameStarted = false;
+    let awaitingMove = false;
+    let awaitingAnswer = false;
+    let targetIndex = null;
+    let dragPlayerId = null;
+    let dragOffset = {x:0,y:0};
+    let activePointerId = null;
+    let currentSetIndex = 0;
+    let turnCorrectCount = 0;
+    let tiles = [];
+
+    function buildTilesFromSet(setIndex) {
+      const selectedSet = wordSets[setIndex % wordSets.length];
+      const built = [{ nl:'START', displayFr:'', full:'', prompt:'Startvak' }];
+      selectedSet.forEach((item, idx) => {
+        built.push({
+          nl: basePattern[idx],
+          displayFr: item.displayFr,
+          full: item.full
+        });
+      });
+      built.push({ nl:'FIN', displayFr:'', full:'', prompt:'Finish' });
+      return built;
+    }
+
+    function buildPlayerInputs() {
+      const count = Number(playerCountEl.value);
+      playerInputsEl.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const wrap = document.createElement('div');
+        wrap.className = 'player-row';
+        const colorChoices = colorOptions.map((c, idx) => `<option value="${c.value}" ${idx===i ? 'selected' : ''}>${c.label}</option>`).join('');
+        wrap.innerHTML = `
+          <div class="row" style="margin-bottom:0;">
+            <div style="flex:1 1 180px; min-width:160px;">
+              <label for="playerName${i}">Naam speler ${i+1}</label>
+              <input id="playerName${i}" type="text" placeholder="Bijv. Roos" maxlength="16">
+            </div>
+            <div style="flex:1 1 130px; min-width:120px;">
+              <label for="playerColor${i}">Pionkleur</label>
+              <select id="playerColor${i}">${colorChoices}</select>
+            </div>
+          </div>`;
+        playerInputsEl.appendChild(wrap);
+      }
+    }
+
+    function renderBoard() {
+      tilesLayer.innerHTML = '';
+      tiles.forEach((tile, index) => {
+        const pos = tilePositions[index];
+        const el = document.createElement('div');
+        el.className = 'tile';
+        if (index === 0) el.classList.add('start');
+        if (index === tiles.length - 1) el.classList.add('finish');
+        el.id = `tile-${index}`;
+        el.style.left = `${pos.x}px`;
+        el.style.top = `${pos.y}px`;
+        el.style.setProperty('--rot', `${pos.rot}deg`);
+        el.innerHTML = index === 0
+          ? `<div class="tile-num">0</div><div class="tile-nl">START</div><small>Leeg vakje</small>`
+          : index === tiles.length - 1
+            ? `<div class="tile-num">23</div><div class="tile-nl">FIN</div><small>Eerste hier wint</small>`
+            : `<div class="tile-num">${index}</div><div class="tile-nl">${tile.nl}</div><div class="tile-fr">${tile.displayFr}</div>`;
+        tilesLayer.appendChild(el);
+      });
+      setInfoText.textContent = `Woordset ${currentSetIndex + 1}`;
+    }
+
+    function getPawnPoint(tileIndex, stackIndex) {
+      const base = tilePositions[tileIndex];
+      const sameTilePlayers = players.filter(p => p.position === tileIndex).map(p => p.id);
+      const order = sameTilePlayers.indexOf(players[stackIndex].id);
+      const offsets = [{x:-22,y:24},{x:22,y:24},{x:0,y:-18}];
+      const off = offsets[Math.max(0, order)] || {x:0,y:0};
+      return { x: base.x + off.x, y: base.y + off.y };
+    }
+
+    function renderPawns() {
+      pawnsLayer.innerHTML = '';
+      players.forEach((player, idx) => {
+        const pawn = document.createElement('div');
+        pawn.className = 'pawn';
+        pawn.id = `pawn-${player.id}`;
+        pawn.dataset.playerId = String(player.id);
+        pawn.style.background = player.color;
+        pawn.textContent = player.name.charAt(0).toUpperCase() || String(idx + 1);
+        const point = getPawnPoint(player.position, idx);
+        pawn.style.left = `${point.x}px`;
+        pawn.style.top = `${point.y}px`;
+        pawn.style.transform = 'translate(-50%,-50%)';
+        pawn.addEventListener('pointerdown', onPawnPointerDown);
+        pawnsLayer.appendChild(pawn);
+      });
+    }
+
+    function renderScoreBoard() {
+      scoreBoard.innerHTML = '';
+      players.forEach((player, index) => {
+        const item = document.createElement('div');
+        item.className = 'score-item' + (index === currentPlayerIndex ? ' active' : '');
+        item.innerHTML = `
+          <div class="score-left">
+            <span class="pawn-dot" style="background:${player.color}"></span>
+            <div>
+              <div style="font-weight:900;">${escapeHtml(player.name)}</div>
+              <div class="small">Vakje ${player.position}</div>
+            </div>
+          </div>
+          <div style="font-weight:900;">${index === currentPlayerIndex ? 'Beurt' : ''}</div>`;
+        scoreBoard.appendChild(item);
+      });
+    }
+
+    function updateTurnUi() {
+      if (!players.length) return;
+      const player = players[currentPlayerIndex];
+      turnText.textContent = `Aan de beurt: ${player.name}`;
+      turnDot.style.background = player.color;
+      turnCounterText.textContent = `Goede antwoorden in deze beurt: ${turnCorrectCount} / 2`;
+      renderScoreBoard();
+    }
+
+    function setStatus(text) { statusText.textContent = text; }
+
+    function clearFeedback() {
+      feedbackBox.className = 'feedback';
+      feedbackBox.style.display = 'none';
+      feedbackBox.textContent = '';
+    }
+
+    function showFeedback(type, text) {
+      feedbackBox.className = `feedback ${type}`;
+      feedbackBox.style.display = 'block';
+      feedbackBox.innerHTML = text;
+    }
+
+    function highlightTarget(index) {
+      document.querySelectorAll('.tile.target').forEach(el => el.classList.remove('target'));
+      if (index !== null) {
+        const tile = document.getElementById(`tile-${index}`);
+        if (tile) tile.classList.add('target');
+      }
+    }
+
+    function renderDiceFace(value) {
+      if (!value || value < 1 || value > 6) {
+        diceFace.innerHTML = '🎲';
+        return;
+      }
+      const pipSets = {
+        1: [[50,50]],
+        2: [[25,25],[75,75]],
+        3: [[25,25],[50,50],[75,75]],
+        4: [[25,25],[75,25],[25,75],[75,75]],
+        5: [[25,25],[75,25],[50,50],[25,75],[75,75]],
+        6: [[25,22],[75,22],[25,50],[75,50],[25,78],[75,78]]
+      };
+      diceFace.innerHTML = '<div class="dice-pips"></div>';
+      const box = diceFace.querySelector('.dice-pips');
+      pipSets[value].forEach(([x,y]) => {
+        const pip = document.createElement('span');
+        pip.className = 'pip';
+        pip.style.left = `${x}%`;
+        pip.style.top = `${y}%`;
+        box.appendChild(pip);
+      });
+    }
+
+    function initializeGameState(keepPlayers = false) {
+      if (!keepPlayers) {
+        const count = Number(playerCountEl.value);
+        const usedColors = new Set();
+        const newPlayers = [];
+        for (let i = 0; i < count; i++) {
+          const name = (document.getElementById(`playerName${i}`).value || `Speler ${i+1}`).trim();
+          let color = document.getElementById(`playerColor${i}`).value;
+          if (usedColors.has(color)) color = colorOptions.find(c => !usedColors.has(c.value))?.value || color;
+          usedColors.add(color);
+          newPlayers.push({ id:i+1, name, color, position:0, previousPosition:0 });
+        }
+        players = newPlayers;
+      } else {
+        players = players.map((p, i) => ({ ...p, id:i+1, position:0, previousPosition:0 }));
+      }
+
+      currentPlayerIndex = 0;
+      turnCorrectCount = 0;
+      gameStarted = true;
+      awaitingMove = false;
+      awaitingAnswer = false;
+      targetIndex = null;
+      setupSection.style.display = 'none';
+      gameSection.style.display = 'block';
+      renderBoard();
+      renderPawns();
+      updateTurnUi();
+      setStatus('Iedereen staat op vakje 0. Klik op de dobbelsteen om te beginnen.');
+      questionPrompt.textContent = 'Wacht op je beurt.';
+      questionPair.textContent = '—';
+      answerInput.value = '';
+      answerInput.disabled = true;
+      checkBtn.disabled = true;
+      nextTurnBtn.style.display = 'none';
+      clearFeedback();
+      renderDiceFace(null);
+      diceResult.textContent = 'Nog niet gegooid.';
+      rollBtn.disabled = false;
+      highlightTarget(null);
+      hideWinOverlay();
+      clearConfetti();
+    }
+
+    function startGame() {
+      tiles = buildTilesFromSet(currentSetIndex);
+      initializeGameState(false);
+    }
+
+    async function rollDice() {
+      if (!gameStarted || awaitingMove || awaitingAnswer) return;
+      rollBtn.disabled = true;
+      clearFeedback();
+      nextTurnBtn.style.display = 'none';
+      diceFace.classList.add('rolling');
+      const sequence = [1,4,2,6,3,5,2,4];
+      for (let i = 0; i < sequence.length; i++) {
+        renderDiceFace(sequence[Math.floor(Math.random() * sequence.length)]);
+        await wait(80);
+      }
+      const value = Math.floor(Math.random() * 6) + 1;
+      renderDiceFace(value);
+      diceFace.classList.remove('rolling');
+      diceResult.textContent = `Je gooide ${value}.`;
+      const player = players[currentPlayerIndex];
+      player.previousPosition = player.position;
+      targetIndex = Math.min(23, player.position + value);
+      awaitingMove = true;
+      highlightTarget(targetIndex);
+      setStatus(`${player.name} gooide ${value}. Sleep de pion naar vakje ${targetIndex}.`);
+    }
+
+    function onPawnPointerDown(event) {
+      if (!awaitingMove || !gameStarted) return;
+      const pawnPlayerId = Number(event.currentTarget.dataset.playerId);
+      const currentPlayer = players[currentPlayerIndex];
+      if (pawnPlayerId !== currentPlayer.id) return;
+      dragPlayerId = pawnPlayerId;
+      activePointerId = event.pointerId;
+      const pawnRect = event.currentTarget.getBoundingClientRect();
+      dragOffset.x = event.clientX - (pawnRect.left + pawnRect.width / 2);
+      dragOffset.y = event.clientY - (pawnRect.top + pawnRect.height / 2);
+      event.currentTarget.setPointerCapture(event.pointerId);
+      event.currentTarget.classList.add('dragging');
+      document.addEventListener('pointermove', onPointerMove);
+      document.addEventListener('pointerup', onPointerUp);
+    }
+
+    function onPointerMove(event) {
+      if (dragPlayerId === null || event.pointerId !== activePointerId) return;
+      const pawn = document.getElementById(`pawn-${dragPlayerId}`);
+      const rect = pawnsLayer.getBoundingClientRect();
+      pawn.style.left = `${event.clientX - rect.left - dragOffset.x}px`;
+      pawn.style.top = `${event.clientY - rect.top - dragOffset.y}px`;
+      pawn.style.transform = 'translate(-50%,-50%) scale(1.08)';
+    }
+
+    function onPointerUp(event) {
+      if (dragPlayerId === null || event.pointerId !== activePointerId) return;
+      const pawn = document.getElementById(`pawn-${dragPlayerId}`);
+      pawn.classList.remove('dragging');
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerup', onPointerUp);
+
+      const stageRect = document.getElementById('boardStage').getBoundingClientRect();
+      const x = event.clientX - stageRect.left;
+      const y = event.clientY - stageRect.top;
+      const target = tilePositions[targetIndex];
+      const distance = Math.hypot(x - target.x, y - target.y);
+
+      if (distance < 88) {
+        const player = players[currentPlayerIndex];
+        player.position = targetIndex;
+        renderPawns();
+        awaitingMove = false;
+        highlightTarget(null);
+        presentQuestion();
+      } else {
+        renderPawns();
+        setStatus(`Nog niet op het juiste vakje. Sleep ${players[currentPlayerIndex].name} naar vakje ${targetIndex}.`);
+      }
+      dragPlayerId = null;
+      activePointerId = null;
+    }
+
+    function presentQuestion() {
+      const player = players[currentPlayerIndex];
+      if (player.position === 23) {
+        finishGame(player);
+        return;
+      }
+      const tile = tiles[player.position];
+      awaitingAnswer = true;
+      answerInput.disabled = false;
+      checkBtn.disabled = false;
+      answerInput.value = '';
+      answerInput.focus();
+      questionPrompt.textContent = `${player.name}, vul het juiste bezittelijke voornaamwoord in.`;
+      questionPair.textContent = `${tile.nl} + ${tile.displayFr}`;
+      setStatus(`${player.name} staat op vakje ${player.position}. Typ nu het volledige Franse antwoord.`);
+      clearFeedback();
+    }
+
+    function normalize(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[.,!?;:()\[\]{}"']/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function checkAnswer() {
+      if (!awaitingAnswer) return;
+      const player = players[currentPlayerIndex];
+      const tile = tiles[player.position];
+      const value = normalize(answerInput.value);
+      const valid = normalize(tile.full);
+
+      if (value === valid) {
+        awaitingAnswer = false;
+        answerInput.disabled = true;
+        checkBtn.disabled = true;
+        turnCorrectCount += 1;
+        updateTurnUi();
+
+        if (turnCorrectCount >= 2) {
+          showFeedback('ok', `<strong>Goed!</strong> Het juiste antwoord is: <strong>${escapeHtml(tile.full)}</strong>.<br>${escapeHtml(player.name)} heeft 2 keer goed geantwoord. De beurt gaat automatisch naar de volgende speler.`);
+          setStatus(`${player.name} heeft 2 keer goed geantwoord. De volgende speler is nu aan de beurt.`);
+          setTimeout(() => nextTurn(true), 1500);
+        } else {
+          showFeedback('ok', `<strong>Goed!</strong> Het juiste antwoord is: <strong>${escapeHtml(tile.full)}</strong>.<br>Je mag nog één keer gooien.`);
+          setStatus(`${player.name} had het goed en mag nog één keer gooien.`);
+          rollBtn.disabled = false;
+          nextTurnBtn.style.display = 'none';
+        }
+      } else {
+        awaitingAnswer = false;
+        answerInput.disabled = true;
+        checkBtn.disabled = true;
+        player.position = player.previousPosition;
+        renderPawns();
+        showFeedback('bad', `<strong>Niet goed.</strong> Het juiste antwoord is: <strong>${escapeHtml(tile.full)}</strong>.<br>${escapeHtml(player.name)} gaat terug naar vakje ${player.previousPosition}.`);
+        setStatus(`${player.name} gaat terug naar vakje ${player.previousPosition}. Daarna is de volgende speler aan de beurt.`);
+        rollBtn.disabled = true;
+        nextTurnBtn.style.display = 'inline-flex';
+      }
+    }
+
+    function nextTurn(fromAuto = false) {
+      currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+      turnCorrectCount = 0;
+      updateTurnUi();
+      nextTurnBtn.style.display = 'none';
+      rollBtn.disabled = false;
+      questionPrompt.textContent = 'Nieuwe beurt';
+      questionPair.textContent = 'Gooi de dobbelsteen.';
+      answerInput.value = '';
+      clearFeedback();
+      setStatus(`${players[currentPlayerIndex].name} is aan de beurt. Klik op de dobbelsteen.`);
+      if (!fromAuto) {
+        answerInput.disabled = true;
+        checkBtn.disabled = true;
+      }
+    }
+
+    function finishGame(player) {
+      setStatus(`${player.name} heeft gewonnen!`);
+      questionPrompt.textContent = 'Gewonnen!';
+      questionPair.textContent = `${player.name} heeft gewonnen 🎉`;
+      answerInput.value = '';
+      answerInput.disabled = true;
+      checkBtn.disabled = true;
+      rollBtn.disabled = true;
+      showFeedback('ok', `<strong>Gefeliciteerd!</strong> ${escapeHtml(player.name)} is als eerste op vakje 23 gekomen.`);
+      launchConfetti();
+      showWinOverlay(player.name);
+    }
+
+    function launchConfetti() {
+      clearConfetti();
+      const colors = ['#ef7f45','#5b94c8','#4fa36f','#c85b87','#f2c14e','#8f72d8'];
+      for (let i = 0; i < 120; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = `${3 + Math.random() * 2.4}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        confettiLayer.appendChild(piece);
+      }
+      setTimeout(clearConfetti, 6500);
+    }
+
+    function clearConfetti() { confettiLayer.innerHTML = ''; }
+
+    function showWinOverlay(name) {
+      winTitle.textContent = 'Gewonnen! 🎉';
+      winText.textContent = `${name} heeft dit spel gewonnen. Klik hieronder om opnieuw te spelen met andere woorden.`;
+      winOverlay.classList.add('show');
+    }
+
+    function hideWinOverlay() { winOverlay.classList.remove('show'); }
+
+    function restartWithNextWords() {
+      currentSetIndex = (currentSetIndex + 1) % wordSets.length;
+      tiles = buildTilesFromSet(currentSetIndex);
+      initializeGameState(true);
+    }
+
+    function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    playerCountEl.addEventListener('change', buildPlayerInputs);
+    startBtn.addEventListener('click', startGame);
+    rollBtn.addEventListener('click', rollDice);
+    checkBtn.addEventListener('click', checkAnswer);
+    nextTurnBtn.addEventListener('click', () => nextTurn(false));
+    restartBtn.addEventListener('click', restartWithNextWords);
+    answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !checkBtn.disabled) checkAnswer();
+    });
+
+    buildPlayerInputs();
+    tiles = buildTilesFromSet(currentSetIndex);
+    renderBoard();
+    renderDiceFace(null);
+  </script>
+</body>
+</html>
